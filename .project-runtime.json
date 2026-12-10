@@ -1,0 +1,44 @@
+{
+  "project_shape": "library",
+  "language": "JavaScript (ESM)",
+  "runtime": "Node.js 20.20.2",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "npm run build",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "train",
+      "command": "npm run demo -- train"
+    },
+    {
+      "workflow_id": "rank",
+      "command": "npm run demo -- rank"
+    },
+    {
+      "workflow_id": "missing",
+      "command": "npm run demo -- missing"
+    },
+    {
+      "workflow_id": "cutoff",
+      "command": "npm run demo -- cutoff"
+    },
+    {
+      "workflow_id": "comparison",
+      "command": "npm run demo -- comparison"
+    },
+    {
+      "workflow_id": "explanation",
+      "command": "npm run demo -- explanation"
+    },
+    {
+      "workflow_id": "importance",
+      "command": "npm run demo -- importance"
+    },
+    {
+      "workflow_id": "ties",
+      "command": "npm run demo -- ties"
+    }
+  ]
+}

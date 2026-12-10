@@ -1,0 +1,197 @@
+{
+  "name": "Gain Canopy",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "data",
+      "responsibility": "查询分组与输入约束",
+      "path": "src/data"
+    },
+    {
+      "id": "objective",
+      "responsibility": "NDCG 折损与成对导数",
+      "path": "src/objective"
+    },
+    {
+      "id": "tree",
+      "responsibility": "分裂扫描、缺失路由和 Newton 叶",
+      "path": "src/tree"
+    },
+    {
+      "id": "boost",
+      "responsibility": "逐轮更新分数",
+      "path": "src/boost"
+    },
+    {
+      "id": "metric",
+      "responsibility": "分组评估",
+      "path": "src/metric"
+    },
+    {
+      "id": "serve",
+      "responsibility": "排序服务、解释、重要性和比对",
+      "path": "src/serve"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "train",
+      "name": "榜单目标提升",
+      "entry": "trainRanking",
+      "module_ids": [
+        "data",
+        "objective",
+        "tree",
+        "boost",
+        "metric"
+      ],
+      "steps": [
+        "计算查询内交换权重",
+        "按 Newton 增益拟合并累加"
+      ],
+      "success": "九轮后指标高于初始",
+      "failure": "非法训练参数拒绝",
+      "verification": "npm run demo -- train"
+    },
+    {
+      "id": "rank",
+      "name": "未见查询排名",
+      "entry": "rankQuery",
+      "module_ids": [
+        "data",
+        "serve",
+        "tree",
+        "boost"
+      ],
+      "steps": [
+        "验证特征及查询组",
+        "执行各树再稳定排序"
+      ],
+      "success": "最高相关性候选排头两名",
+      "failure": "特征维数不符拒绝",
+      "verification": "npm run demo -- rank"
+    },
+    {
+      "id": "missing",
+      "name": "真实缺失值方向",
+      "entry": "explainCandidate",
+      "module_ids": [
+        "data",
+        "serve",
+        "tree",
+        "boost"
+      ],
+      "steps": [
+        "读取空值",
+        "按树的缺失方向解释结果"
+      ],
+      "success": "空值分值和路径对应训练分裂",
+      "failure": "NaN 拒绝",
+      "verification": "npm run demo -- missing"
+    },
+    {
+      "id": "cutoff",
+      "name": "NDCG 截止榜深",
+      "entry": "evaluateRanking",
+      "module_ids": [
+        "data",
+        "objective",
+        "metric",
+        "serve",
+        "tree"
+      ],
+      "steps": [
+        "按模型排序",
+        "对照等级折损和理想序"
+      ],
+      "success": "榜深二的指标和理想值可手算",
+      "failure": "非法榜深拒绝",
+      "verification": "npm run demo -- cutoff"
+    },
+    {
+      "id": "comparison",
+      "name": "查询级排名对照",
+      "entry": "compareRankers",
+      "module_ids": [
+        "data",
+        "serve",
+        "metric",
+        "objective",
+        "tree"
+      ],
+      "steps": [
+        "训练无有效分裂的基线",
+        "按一致查询计算增益"
+      ],
+      "success": "查询级差等于样例总平均差",
+      "failure": "特征声明不兼容拒绝",
+      "verification": "npm run demo -- comparison"
+    },
+    {
+      "id": "explanation",
+      "name": "候选贡献分解",
+      "entry": "explainCandidate",
+      "module_ids": [
+        "data",
+        "boost",
+        "serve",
+        "tree"
+      ],
+      "steps": [
+        "读取候选路径",
+        "累加每棵树的贡献"
+      ],
+      "success": "路径贡献之和与排名分数一致",
+      "failure": "未知维数拒绝",
+      "verification": "npm run demo -- explanation"
+    },
+    {
+      "id": "importance",
+      "name": "真实分裂收益占比",
+      "entry": "summarizeFeatures",
+      "module_ids": [
+        "tree",
+        "serve",
+        "boost"
+      ],
+      "steps": [
+        "聚合训练树节点收益",
+        "按总收益归一"
+      ],
+      "success": "非信号列贡献为零，信号列占比为一",
+      "failure": "退化树总收益为零",
+      "verification": "npm run demo -- importance"
+    },
+    {
+      "id": "ties",
+      "name": "无有效标签的并列行为",
+      "entry": "trainRanking / evaluateRanking",
+      "module_ids": [
+        "data",
+        "boost",
+        "metric",
+        "objective",
+        "serve"
+      ],
+      "steps": [
+        "训练全零标注查询",
+        "保序排序并评价"
+      ],
+      "success": "并列顺序稳定，NDCG 为空",
+      "failure": "重复组 ID 拒绝",
+      "verification": "npm run demo -- ties"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "训练分数变化会改变下一轮榜位和导数",
+      "服务端必须沿训练树保存的路由计算分数",
+      "有效缺失与输入异常需要有不同结果",
+      "两种榜序必须使用同一截止线与折损",
+      "比较口径不能受两模型默认榜深不同影响",
+      "缩放后树贡献要能对账服务分数",
+      "结构上的分裂频率与收益量不同",
+      "未定义的 NDCG 不能被当成实际零分"
+    ]
+  }
+}
