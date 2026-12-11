@@ -39,6 +39,30 @@
     {
       "workflow_id": "ties",
       "command": "npm run demo -- ties"
+    },
+    {
+      "workflow_id": "federated-train",
+      "command": "npm run demo:federated -- federated-train"
+    },
+    {
+      "workflow_id": "federated-review",
+      "command": "npm run demo:federated -- federated-review"
+    },
+    {
+      "workflow_id": "federated-record-repair",
+      "command": "npm run demo:federated -- federated-record-repair"
+    },
+    {
+      "workflow_id": "federated-deviation-resume",
+      "command": "npm run demo:federated -- federated-deviation-resume"
+    },
+    {
+      "workflow_id": "federated-reassignment",
+      "command": "npm run demo:federated -- federated-reassignment"
+    },
+    {
+      "workflow_id": "federated-ties",
+      "command": "npm run demo:federated -- federated-ties"
     }
   ]
 }

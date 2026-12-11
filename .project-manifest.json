@@ -31,6 +31,11 @@
       "id": "serve",
       "responsibility": "排序服务、解释、重要性和比对",
       "path": "src/serve"
+    },
+    {
+      "id": "federated",
+      "responsibility": "分站协同训练、回传记录签发与复核",
+      "path": "src/federated"
     }
   ],
   "workflows": [
@@ -151,8 +156,8 @@
       "entry": "summarizeFeatures",
       "module_ids": [
         "tree",
-        "serve",
-        "boost"
+        "boost",
+        "serve"
       ],
       "steps": [
         "聚合训练树节点收益",
@@ -171,7 +176,8 @@
         "boost",
         "metric",
         "objective",
-        "serve"
+        "serve",
+        "tree"
       ],
       "steps": [
         "训练全零标注查询",
@@ -180,6 +186,110 @@
       "success": "并列顺序稳定，NDCG 为空",
       "failure": "重复组 ID 拒绝",
       "verification": "npm run demo -- ties"
+    },
+    {
+      "id": "federated-train",
+      "name": "分站协同训练一致",
+      "entry": "federatedDeployment / trainFederated",
+      "module_ids": [
+        "data",
+        "federated",
+        "objective",
+        "tree",
+        "boost",
+        "metric"
+      ],
+      "steps": [
+        "按布局分配候选并签发归属清单",
+        "分站回传聚合精确矩并复现分裂扫描"
+      ],
+      "success": "结构、榜位与集中训练一致，交接数据不含原始特征行",
+      "failure": "非法训练参数拒绝",
+      "verification": "npm run demo:federated -- federated-train"
+    },
+    {
+      "id": "federated-review",
+      "name": "回传记录复核",
+      "entry": "reviewFederated / verifyFederatedTraining",
+      "module_ids": [
+        "federated",
+        "tree",
+        "metric",
+        "serve"
+      ],
+      "steps": [
+        "校验记录完整性与归属绑定",
+        "重放分裂决定并对照集中训练"
+      ],
+      "success": "诚实日志逐轮复核与数据层核对通过",
+      "failure": "缺项、报错与篡改判为记录问题",
+      "verification": "npm run demo:federated -- federated-review"
+    },
+    {
+      "id": "federated-record-repair",
+      "name": "记录纠正保留树",
+      "entry": "reissueRecord / reviewFederated",
+      "module_ids": [
+        "federated",
+        "tree"
+      ],
+      "steps": [
+        "识别缺项、报错与篡改记录",
+        "重签纠正并保留已核实的树"
+      ],
+      "success": "记录问题纠正后复核通过且树不变",
+      "failure": "记录问题与训练偏差严格区分",
+      "verification": "npm run demo:federated -- federated-record-repair"
+    },
+    {
+      "id": "federated-deviation-resume",
+      "name": "偏差定位续训",
+      "entry": "reviewFederated / trainFederated",
+      "module_ids": [
+        "federated",
+        "tree",
+        "boost"
+      ],
+      "steps": [
+        "定位首个训练偏差轮次",
+        "保留之前的正确轮次继续训练"
+      ],
+      "success": "续训结果对集中训练复核一致",
+      "failure": "偏差轮次之前的轮次保持已核实",
+      "verification": "npm run demo:federated -- federated-deviation-resume"
+    },
+    {
+      "id": "federated-reassignment",
+      "name": "换站换序同结论",
+      "entry": "federatedDeployment / trainFederated / reviewFederated",
+      "module_ids": [
+        "federated",
+        "tree"
+      ],
+      "steps": [
+        "相同数据改换分站布局",
+        "打乱回传顺序复核"
+      ],
+      "success": "树、指标与复核结论完全相同",
+      "failure": "布局或顺序变化不得改变结论",
+      "verification": "npm run demo:federated -- federated-reassignment"
+    },
+    {
+      "id": "federated-ties",
+      "name": "协同训练并列语义",
+      "entry": "trainFederated / reviewFederated",
+      "module_ids": [
+        "federated",
+        "metric",
+        "objective"
+      ],
+      "steps": [
+        "协同训练全零标注查询",
+        "复核并列轮次的记录与指标"
+      ],
+      "success": "并列顺序稳定，NDCG 为空且不计入均值",
+      "failure": "重复组 ID 拒绝",
+      "verification": "npm run demo:federated -- federated-ties"
     }
   ],
   "complexity": {
@@ -191,7 +301,14 @@
       "比较口径不能受两模型默认榜深不同影响",
       "缩放后树贡献要能对账服务分数",
       "结构上的分裂频率与收益量不同",
-      "未定义的 NDCG 不能被当成实际零分"
+      "未定义的 NDCG 不能被当成实际零分",
+      "精确二进有理数累加使集中与协同训练逐位一致",
+      "分站只交接聚合矩，协调端不能还原原始特征行",
+      "回传记录绑定轮次、候选归属与分值承诺，可独立复核",
+      "记录完整性与归属不变量使缺项在记录层即可识别",
+      "记录问题与训练偏差分类定位，纠正记录不影响已核实轮次",
+      "首个偏差轮次之前的树可保留续训",
+      "分站布局与回传顺序不影响求和与结论"
     ]
   }
 }

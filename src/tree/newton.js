@@ -1,3 +1,10 @@
-export function partitionValue({ g, h }, l2) { return g * g / (h + l2); }
+import { exactToDouble } from './exact.js';
 
-export function leafResponse({ g, h }, l2) { return g / (h + l2); }
+export function partitionValue({ g, h }, l2) {
+  const gradient = exactToDouble(g);
+  return gradient * gradient / (exactToDouble(h) + l2);
+}
+
+export function leafResponse({ g, h }, l2) {
+  return exactToDouble(g) / (exactToDouble(h) + l2);
+}

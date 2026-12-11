@@ -4,3 +4,8 @@ export { evaluateRanking } from './serve/evaluate.js';
 export { compareRankers } from './serve/compare.js';
 export { explainCandidate } from './serve/explain.js';
 export { summarizeFeatures } from './serve/importance.js';
+export { federatedDeployment } from './federated/deployment.js';
+export { trainFederated, reissueRecord } from './federated/train.js';
+export { reviewFederated } from './federated/review.js';
+export { verifyFederatedTraining } from './federated/verify.js';
+export { digest as digestTree } from './federated/canonical.js';
