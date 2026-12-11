@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "node --check src/index.js && node --input-type=module -e \"await import('./src/index.js')\"",
-    "demo": "node examples/workflows.js"
+    "demo": "node examples/workflows.js",
+    "tune": "node examples/tuning.js"
   }
 }
