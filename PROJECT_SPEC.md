@@ -31,3 +31,16 @@
 - `trainRanking / evaluateRanking` 训练全零标注查询，随后保序排序并评价。并列顺序稳定，NDCG 为空。重复组 ID 拒绝。
 
 `npm run build` 校验入口并加载运行依赖图。`npm run demo` 以合成数据调用发布入口，输出可独立复算的结果。独立测试套件后续建设。
+
+## 分布式双模型上线评审（`src/review`）
+
+上线评审同时试跑两套已训练排序树。候选的不同特征由不同站垂直持有，标签为可缺二值判断，计数回单的覆盖范围可重叠。新增评审层在不改变训练与既有 NDCG 口径的前提下提供：
+
+- `protocol.js`：请求校验、模型分裂节点索引、站方特征回单签发（只含 `left/right` 路由判定或 `missing` 确认，不含原始特征值）与隐私区间审计；
+- `routing.js`：回单驱动的符号路由。未回传且会改变结果的节点使候选/查询保持 `pending` 并给出可达分数区间；确认缺失后按节点 `missingLeft` 路由；确定分数的累加顺序与 `ensembleScore` 相同，榜单复用 `rankedIndices`，同分按原查询次序；
+- `labels.js`：二值标签变量、一元标签回单与重叠基数计数约束的传播求解与全合法补全枚举；每个补全用同一 cutoff、同一补全计算双榜 NDCG 与整批新旧差，理想增益为零的查询沿用 `ndcg=null` 跳过语义，整批无有效指标记 `invalid`；
+- `decide.js`：整批 Δ 可达范围、门槛分类（`Δ >= threshold` 为达标）、全补全同类才定案、相反判定/无有效指标见证，以及单项标签或计数回报的定案探针；
+- `session.js`：证据归约会话。回单入库区分 accepted/duplicate/rejected/conflict；冲突给出冲突来源与最小矛盾核并隔离新回单、保留最近有效结果；批量补证迁移区分 `newly-finalized / still-undecided / maintained`；按计数超图连通分量或声明分组推导可独立发布组，发布物含逐候选得分、榜单、合格补标、评审状态与 SHA-256 指纹，重放同证据一致；
+- `central.js`：完整特征行 + 既有 `evaluateScores` 的集中对照与一致性核对。
+
+公开入口从 `src/index.js` 导出 `ReviewSession / runReview / evaluateReview / deriveGroups / issueStationReceipts / auditFeaturePrivacy / verifyRoutingConsistency / centralCompletionComparison` 等；端到端演示为 `npm run demo -- review`（`examples/review-scenario.js`），测试为 `npm test`（`test/`）。详见 [REVIEW.md](REVIEW.md)。

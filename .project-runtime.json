@@ -6,7 +6,7 @@
     ".js"
   ],
   "build_command": "npm run build",
-  "testing": "deferred",
+  "testing": "node:test (npm test)",
   "workflow_checks": [
     {
       "workflow_id": "train",
@@ -39,6 +39,10 @@
     {
       "workflow_id": "ties",
       "command": "npm run demo -- ties"
+    },
+    {
+      "workflow_id": "review",
+      "command": "npm run demo -- review"
     }
   ]
 }

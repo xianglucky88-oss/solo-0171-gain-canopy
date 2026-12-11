@@ -5,6 +5,7 @@ function close(value, expected, tolerance = 1e-8) {
 }
 
 import { trainRanking, rankQuery, evaluateRanking, compareRankers, explainCandidate, summarizeFeatures } from '../src/index.js';
+import { runReviewScenario } from './review-scenario.js';
 
 const schema = ['signal', 'flat'];
 const groups = Array.from({ length: 5 }, (_, i) => ({ id: `q${i}`, items: [
@@ -75,6 +76,9 @@ const workflows = {
     assert.equal(result.included, 0);
     assert.throws(() => trainRanking([query, query], schema, options), RangeError);
     return result;
+  },
+  review() {
+    return runReviewScenario();
   },
 };
 
